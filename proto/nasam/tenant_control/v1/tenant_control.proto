@@ -39,6 +39,10 @@ service TenantControl {
   // The current line and the history are left as they are.
   rpc DeleteFutureSubscriptionLine(DeleteFutureSubscriptionLineRequest) returns (SubscriptionDetails);
   rpc GetUsageReport(GetUsageReportRequest) returns (UsageReport);
+  // The module terms tenants sold their accounts that have expired, or end
+  // soon with nothing sold after them, across every active and suspended
+  // tenant: the counts, and the most urgent terms first.
+  rpc ListAccountAttentionTerms(ListAccountAttentionTermsRequest) returns (ListAccountAttentionTermsResponse);
   rpc ListAccountAdmins(ListAccountAdminsRequest) returns (ListAccountAdminsResponse);
   rpc GetAccountAdmin(GetAccountAdminRequest) returns (AccountAdminRecord);
   rpc CreateAccountAdmin(CreateAccountAdminRequest) returns (AccountAdminRecord);
@@ -340,6 +344,38 @@ message UpdateFutureSubscriptionLineRequest {
   google.protobuf.Timestamp start_date = 5;
   uint32 duration_months = 6;
   SubscriptionLineType type = 7;
+}
+
+message ListAccountAttentionTermsRequest {
+  // How many of the most urgent terms to return; 1 to 50.
+  uint32 limit = 1;
+  // A term ending in this many days or fewer is expiring soon; 1 to 90.
+  uint32 expiring_within_days = 2;
+}
+
+// One account's module term: its current line for that module.
+message AccountAttentionTerm {
+  string tenant_id = 1;
+  string account_id = 2;
+  string account_name_en = 3;
+  string account_name_ar = 4;
+  // The account's subscription, in its tenant's schema.
+  string subscription_id = 5;
+  string line_id = 6;
+  string module_id = 7;
+  string module_name_en = 8;
+  string module_name_ar = 9;
+  // EXPIRED or EXPIRING_SOON.
+  string status = 10;
+  google.protobuf.Timestamp end_date = 11;
+}
+
+message ListAccountAttentionTermsResponse {
+  // Expired first, the longest expired first; then the nearest end first.
+  repeated AccountAttentionTerm terms = 1;
+  // Every matching term, not only those returned.
+  uint32 expired = 2;
+  uint32 expiring_soon = 3;
 }
 
 message GetUsageReportRequest {

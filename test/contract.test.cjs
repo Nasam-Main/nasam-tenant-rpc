@@ -6,6 +6,7 @@ const {
   tenantCreateInputSchema,
   subscriptionCreateInputSchema,
   subscriptionExtendLineInputSchema,
+  accountAttentionInputSchema,
   moduleUpdatePriceTiersInputSchema,
   priceTierGaps,
 } = require("../dist");
@@ -112,6 +113,16 @@ test("an extension names the line and carries the same figures as a sale", () =>
   assert.equal(parse({ quantity: 0 }), false);
   assert.equal(parse({ durationMonths: 0 }), false);
   assert.equal(parse({ startDate: undefined }), false);
+});
+
+test("account attention asks for 7 terms in a 30-day window unless told otherwise", () => {
+  assert.deepEqual(accountAttentionInputSchema.parse({}), { limit: 7, expiringWithinDays: 30 });
+  const parse = (input) => accountAttentionInputSchema.safeParse(input).success;
+  assert.equal(parse({ limit: 50, expiringWithinDays: 90 }), true);
+  assert.equal(parse({ limit: 0 }), false);
+  assert.equal(parse({ limit: 51 }), false);
+  assert.equal(parse({ expiringWithinDays: 0 }), false);
+  assert.equal(parse({ expiringWithinDays: 91 }), false);
 });
 
 test("pricing ranges may not overlap, run backwards or leave an open range before the last", () => {

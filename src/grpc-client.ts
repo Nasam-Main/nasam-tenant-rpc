@@ -60,6 +60,10 @@ import {
   subscriptionDeleteFutureLineInputSchema,
   usageReportInputSchema,
   usageReportSchema,
+  accountAttentionInputSchema,
+  accountAttentionResultSchema,
+  type AccountAttentionInput,
+  type AccountAttentionResult,
   type SubscriptionLineType,
   type SubscriptionDetailsResult,
   type SubscriptionGetInput,
@@ -98,6 +102,8 @@ import {
   type UpdateFutureSubscriptionLineRequest,
   type DeleteFutureSubscriptionLineRequest,
   type GetUsageReportRequest,
+  type ListAccountAttentionTermsRequest,
+  type ListAccountAttentionTermsResponse,
   type UsageReport,
   SubscriptionLineType as ProtoSubscriptionLineType,
   type ListSubscriptionsRequest,
@@ -809,6 +815,35 @@ export function createTenantControlGrpcClient(
     );
   };
 
+  const listAccountAttentionTerms = async (
+    input: AccountAttentionInput,
+    token: string,
+  ): Promise<AccountAttentionResult> => {
+    const validated = parseInput<z.output<typeof accountAttentionInputSchema>>(accountAttentionInputSchema, input);
+    return unary(
+      client.listAccountAttentionTerms as unknown as UnaryMethod<ListAccountAttentionTermsRequest, ListAccountAttentionTermsResponse>,
+      { limit: validated.limit, expiringWithinDays: validated.expiringWithinDays },
+      token,
+      (response) => accountAttentionResultSchema.parse({
+        data: response.terms.map((term) => ({
+          tenantId: term.tenantId,
+          accountId: term.accountId,
+          accountNameEn: term.accountNameEn,
+          accountNameAr: term.accountNameAr,
+          subscriptionId: term.subscriptionId,
+          lineId: term.lineId,
+          moduleId: term.moduleId,
+          moduleNameEn: term.moduleNameEn,
+          moduleNameAr: term.moduleNameAr,
+          status: term.status,
+          endDate: term.endDate?.toISOString(),
+        })),
+        expired: response.expired,
+        expiringSoon: response.expiringSoon,
+      }),
+    );
+  };
+
   const createSubscription = async (
     input: SubscriptionCreateInput,
     token: string,
@@ -874,6 +909,7 @@ export function createTenantControlGrpcClient(
     updateFutureSubscriptionLine,
     deleteFutureSubscriptionLine,
     getUsageReport,
+    listAccountAttentionTerms,
     listAccountAdmins,
     getAccountAdmin,
     createAccountAdmin,

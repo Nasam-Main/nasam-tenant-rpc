@@ -443,6 +443,38 @@ export interface UpdateFutureSubscriptionLineRequest {
   type: SubscriptionLineType;
 }
 
+export interface ListAccountAttentionTermsRequest {
+  /** How many of the most urgent terms to return; 1 to 50. */
+  limit: number;
+  /** A term ending in this many days or fewer is expiring soon; 1 to 90. */
+  expiringWithinDays: number;
+}
+
+/** One account's module term: its current line for that module. */
+export interface AccountAttentionTerm {
+  tenantId: string;
+  accountId: string;
+  accountNameEn: string;
+  accountNameAr: string;
+  /** The account's subscription, in its tenant's schema. */
+  subscriptionId: string;
+  lineId: string;
+  moduleId: string;
+  moduleNameEn: string;
+  moduleNameAr: string;
+  /** EXPIRED or EXPIRING_SOON. */
+  status: string;
+  endDate?: Date | undefined;
+}
+
+export interface ListAccountAttentionTermsResponse {
+  /** Expired first, the longest expired first; then the nearest end first. */
+  terms: AccountAttentionTerm[];
+  /** Every matching term, not only those returned. */
+  expired: number;
+  expiringSoon: number;
+}
+
 export interface GetUsageReportRequest {
   tenantId: string;
   year: number;
@@ -5358,6 +5390,491 @@ export const UpdateFutureSubscriptionLineRequest: MessageFns<UpdateFutureSubscri
   },
 };
 
+function createBaseListAccountAttentionTermsRequest(): ListAccountAttentionTermsRequest {
+  return { limit: 0, expiringWithinDays: 0 };
+}
+
+export const ListAccountAttentionTermsRequest: MessageFns<ListAccountAttentionTermsRequest> = {
+  encode(message: ListAccountAttentionTermsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.limit !== 0) {
+      writer.uint32(8).uint32(message.limit);
+    }
+    if (message.expiringWithinDays !== 0) {
+      writer.uint32(16).uint32(message.expiringWithinDays);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListAccountAttentionTermsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseListAccountAttentionTermsRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.limit = reader.uint32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.expiringWithinDays = reader.uint32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ListAccountAttentionTermsRequest {
+    return {
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      expiringWithinDays: isSet(object.expiringWithinDays)
+        ? globalThis.Number(object.expiringWithinDays)
+        : isSet(object.expiring_within_days)
+        ? globalThis.Number(object.expiring_within_days)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListAccountAttentionTermsRequest): unknown {
+    const obj: any = {};
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    if (message.expiringWithinDays !== 0) {
+      obj.expiringWithinDays = Math.round(message.expiringWithinDays);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListAccountAttentionTermsRequest>, I>>(
+    base?: I,
+  ): ListAccountAttentionTermsRequest {
+    return ListAccountAttentionTermsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListAccountAttentionTermsRequest>, I>>(
+    object: I,
+  ): ListAccountAttentionTermsRequest {
+    const message = createBaseListAccountAttentionTermsRequest();
+    message.limit = object.limit ?? 0;
+    message.expiringWithinDays = object.expiringWithinDays ?? 0;
+    return message;
+  },
+};
+
+function createBaseAccountAttentionTerm(): AccountAttentionTerm {
+  return {
+    tenantId: "",
+    accountId: "",
+    accountNameEn: "",
+    accountNameAr: "",
+    subscriptionId: "",
+    lineId: "",
+    moduleId: "",
+    moduleNameEn: "",
+    moduleNameAr: "",
+    status: "",
+    endDate: undefined,
+  };
+}
+
+export const AccountAttentionTerm: MessageFns<AccountAttentionTerm> = {
+  encode(message: AccountAttentionTerm, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.tenantId !== "") {
+      writer.uint32(10).string(message.tenantId);
+    }
+    if (message.accountId !== "") {
+      writer.uint32(18).string(message.accountId);
+    }
+    if (message.accountNameEn !== "") {
+      writer.uint32(26).string(message.accountNameEn);
+    }
+    if (message.accountNameAr !== "") {
+      writer.uint32(34).string(message.accountNameAr);
+    }
+    if (message.subscriptionId !== "") {
+      writer.uint32(42).string(message.subscriptionId);
+    }
+    if (message.lineId !== "") {
+      writer.uint32(50).string(message.lineId);
+    }
+    if (message.moduleId !== "") {
+      writer.uint32(58).string(message.moduleId);
+    }
+    if (message.moduleNameEn !== "") {
+      writer.uint32(66).string(message.moduleNameEn);
+    }
+    if (message.moduleNameAr !== "") {
+      writer.uint32(74).string(message.moduleNameAr);
+    }
+    if (message.status !== "") {
+      writer.uint32(82).string(message.status);
+    }
+    if (message.endDate !== undefined) {
+      Timestamp.encode(toTimestamp(message.endDate), writer.uint32(90).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AccountAttentionTerm {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseAccountAttentionTerm();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.tenantId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.accountId = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.accountNameEn = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.accountNameAr = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.subscriptionId = reader.string();
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.lineId = reader.string();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.moduleId = reader.string();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.moduleNameEn = reader.string();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.moduleNameAr = reader.string();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.status = reader.string();
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.endDate = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): AccountAttentionTerm {
+    return {
+      tenantId: isSet(object.tenantId)
+        ? globalThis.String(object.tenantId)
+        : isSet(object.tenant_id)
+        ? globalThis.String(object.tenant_id)
+        : "",
+      accountId: isSet(object.accountId)
+        ? globalThis.String(object.accountId)
+        : isSet(object.account_id)
+        ? globalThis.String(object.account_id)
+        : "",
+      accountNameEn: isSet(object.accountNameEn)
+        ? globalThis.String(object.accountNameEn)
+        : isSet(object.account_name_en)
+        ? globalThis.String(object.account_name_en)
+        : "",
+      accountNameAr: isSet(object.accountNameAr)
+        ? globalThis.String(object.accountNameAr)
+        : isSet(object.account_name_ar)
+        ? globalThis.String(object.account_name_ar)
+        : "",
+      subscriptionId: isSet(object.subscriptionId)
+        ? globalThis.String(object.subscriptionId)
+        : isSet(object.subscription_id)
+        ? globalThis.String(object.subscription_id)
+        : "",
+      lineId: isSet(object.lineId)
+        ? globalThis.String(object.lineId)
+        : isSet(object.line_id)
+        ? globalThis.String(object.line_id)
+        : "",
+      moduleId: isSet(object.moduleId)
+        ? globalThis.String(object.moduleId)
+        : isSet(object.module_id)
+        ? globalThis.String(object.module_id)
+        : "",
+      moduleNameEn: isSet(object.moduleNameEn)
+        ? globalThis.String(object.moduleNameEn)
+        : isSet(object.module_name_en)
+        ? globalThis.String(object.module_name_en)
+        : "",
+      moduleNameAr: isSet(object.moduleNameAr)
+        ? globalThis.String(object.moduleNameAr)
+        : isSet(object.module_name_ar)
+        ? globalThis.String(object.module_name_ar)
+        : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      endDate: isSet(object.endDate)
+        ? fromJsonTimestamp(object.endDate)
+        : isSet(object.end_date)
+        ? fromJsonTimestamp(object.end_date)
+        : undefined,
+    };
+  },
+
+  toJSON(message: AccountAttentionTerm): unknown {
+    const obj: any = {};
+    if (message.tenantId !== "") {
+      obj.tenantId = message.tenantId;
+    }
+    if (message.accountId !== "") {
+      obj.accountId = message.accountId;
+    }
+    if (message.accountNameEn !== "") {
+      obj.accountNameEn = message.accountNameEn;
+    }
+    if (message.accountNameAr !== "") {
+      obj.accountNameAr = message.accountNameAr;
+    }
+    if (message.subscriptionId !== "") {
+      obj.subscriptionId = message.subscriptionId;
+    }
+    if (message.lineId !== "") {
+      obj.lineId = message.lineId;
+    }
+    if (message.moduleId !== "") {
+      obj.moduleId = message.moduleId;
+    }
+    if (message.moduleNameEn !== "") {
+      obj.moduleNameEn = message.moduleNameEn;
+    }
+    if (message.moduleNameAr !== "") {
+      obj.moduleNameAr = message.moduleNameAr;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.endDate !== undefined) {
+      obj.endDate = message.endDate.toISOString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<AccountAttentionTerm>, I>>(base?: I): AccountAttentionTerm {
+    return AccountAttentionTerm.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<AccountAttentionTerm>, I>>(object: I): AccountAttentionTerm {
+    const message = createBaseAccountAttentionTerm();
+    message.tenantId = object.tenantId ?? "";
+    message.accountId = object.accountId ?? "";
+    message.accountNameEn = object.accountNameEn ?? "";
+    message.accountNameAr = object.accountNameAr ?? "";
+    message.subscriptionId = object.subscriptionId ?? "";
+    message.lineId = object.lineId ?? "";
+    message.moduleId = object.moduleId ?? "";
+    message.moduleNameEn = object.moduleNameEn ?? "";
+    message.moduleNameAr = object.moduleNameAr ?? "";
+    message.status = object.status ?? "";
+    message.endDate = object.endDate ?? undefined;
+    return message;
+  },
+};
+
+function createBaseListAccountAttentionTermsResponse(): ListAccountAttentionTermsResponse {
+  return { terms: [], expired: 0, expiringSoon: 0 };
+}
+
+export const ListAccountAttentionTermsResponse: MessageFns<ListAccountAttentionTermsResponse> = {
+  encode(message: ListAccountAttentionTermsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.terms) {
+      AccountAttentionTerm.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.expired !== 0) {
+      writer.uint32(16).uint32(message.expired);
+    }
+    if (message.expiringSoon !== 0) {
+      writer.uint32(24).uint32(message.expiringSoon);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListAccountAttentionTermsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseListAccountAttentionTermsResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.terms.push(AccountAttentionTerm.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.expired = reader.uint32();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.expiringSoon = reader.uint32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ListAccountAttentionTermsResponse {
+    return {
+      terms: globalThis.Array.isArray(object?.terms)
+        ? object.terms.map((e: any) => AccountAttentionTerm.fromJSON(e))
+        : [],
+      expired: isSet(object.expired) ? globalThis.Number(object.expired) : 0,
+      expiringSoon: isSet(object.expiringSoon)
+        ? globalThis.Number(object.expiringSoon)
+        : isSet(object.expiring_soon)
+        ? globalThis.Number(object.expiring_soon)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListAccountAttentionTermsResponse): unknown {
+    const obj: any = {};
+    if (message.terms?.length) {
+      obj.terms = message.terms.map((e) => AccountAttentionTerm.toJSON(e));
+    }
+    if (message.expired !== 0) {
+      obj.expired = Math.round(message.expired);
+    }
+    if (message.expiringSoon !== 0) {
+      obj.expiringSoon = Math.round(message.expiringSoon);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListAccountAttentionTermsResponse>, I>>(
+    base?: I,
+  ): ListAccountAttentionTermsResponse {
+    return ListAccountAttentionTermsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListAccountAttentionTermsResponse>, I>>(
+    object: I,
+  ): ListAccountAttentionTermsResponse {
+    const message = createBaseListAccountAttentionTermsResponse();
+    message.terms = object.terms?.map((e) => AccountAttentionTerm.fromPartial(e)) || [];
+    message.expired = object.expired ?? 0;
+    message.expiringSoon = object.expiringSoon ?? 0;
+    return message;
+  },
+};
+
 function createBaseGetUsageReportRequest(): GetUsageReportRequest {
   return { tenantId: "", year: 0, month: 0 };
 }
@@ -7276,6 +7793,24 @@ export const TenantControlService = {
     responseSerialize: (value: UsageReport): Buffer => Buffer.from(UsageReport.encode(value).finish()),
     responseDeserialize: (value: Buffer): UsageReport => UsageReport.decode(value),
   },
+  /**
+   * The module terms tenants sold their accounts that have expired, or end
+   * soon with nothing sold after them, across every active and suspended
+   * tenant: the counts, and the most urgent terms first.
+   */
+  listAccountAttentionTerms: {
+    path: "/nasam.tenant_control.v1.TenantControl/ListAccountAttentionTerms" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ListAccountAttentionTermsRequest): Buffer =>
+      Buffer.from(ListAccountAttentionTermsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListAccountAttentionTermsRequest =>
+      ListAccountAttentionTermsRequest.decode(value),
+    responseSerialize: (value: ListAccountAttentionTermsResponse): Buffer =>
+      Buffer.from(ListAccountAttentionTermsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListAccountAttentionTermsResponse =>
+      ListAccountAttentionTermsResponse.decode(value),
+  },
   listAccountAdmins: {
     path: "/nasam.tenant_control.v1.TenantControl/ListAccountAdmins" as const,
     requestStream: false as const,
@@ -7385,6 +7920,12 @@ export interface TenantControlServer extends UntypedServiceImplementation {
    */
   deleteFutureSubscriptionLine: handleUnaryCall<DeleteFutureSubscriptionLineRequest, SubscriptionDetails>;
   getUsageReport: handleUnaryCall<GetUsageReportRequest, UsageReport>;
+  /**
+   * The module terms tenants sold their accounts that have expired, or end
+   * soon with nothing sold after them, across every active and suspended
+   * tenant: the counts, and the most urgent terms first.
+   */
+  listAccountAttentionTerms: handleUnaryCall<ListAccountAttentionTermsRequest, ListAccountAttentionTermsResponse>;
   listAccountAdmins: handleUnaryCall<ListAccountAdminsRequest, ListAccountAdminsResponse>;
   getAccountAdmin: handleUnaryCall<GetAccountAdminRequest, AccountAdminRecord>;
   createAccountAdmin: handleUnaryCall<CreateAccountAdminRequest, AccountAdminRecord>;
@@ -7718,6 +8259,26 @@ export interface TenantControlClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: UsageReport) => void,
+  ): ClientUnaryCall;
+  /**
+   * The module terms tenants sold their accounts that have expired, or end
+   * soon with nothing sold after them, across every active and suspended
+   * tenant: the counts, and the most urgent terms first.
+   */
+  listAccountAttentionTerms(
+    request: ListAccountAttentionTermsRequest,
+    callback: (error: ServiceError | null, response: ListAccountAttentionTermsResponse) => void,
+  ): ClientUnaryCall;
+  listAccountAttentionTerms(
+    request: ListAccountAttentionTermsRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ListAccountAttentionTermsResponse) => void,
+  ): ClientUnaryCall;
+  listAccountAttentionTerms(
+    request: ListAccountAttentionTermsRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ListAccountAttentionTermsResponse) => void,
   ): ClientUnaryCall;
   listAccountAdmins(
     request: ListAccountAdminsRequest,

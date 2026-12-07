@@ -268,6 +268,35 @@ export const subscriptionDeleteFutureLineInputSchema = z.object({
   type: subscriptionLineTypeSchema,
 });
 
+// What a tenant sold its accounts that needs attention, across tenants.
+export const accountAttentionInputSchema = z.object({
+  limit: z.number().int().positive().max(50).default(7),
+  expiringWithinDays: z.number().int().min(1).max(90).default(30),
+});
+export const accountAttentionStatusSchema = z.enum(["EXPIRED", "EXPIRING_SOON"]);
+export const accountAttentionTermSchema = z.object({
+  tenantId: uuid,
+  accountId: uuid,
+  accountNameEn: z.string(),
+  accountNameAr: z.string(),
+  // The account's subscription, in its tenant's schema.
+  subscriptionId: uuid,
+  lineId: uuid,
+  moduleId: uuid,
+  moduleNameEn: z.string(),
+  moduleNameAr: z.string(),
+  status: accountAttentionStatusSchema,
+  endDate: isoDateTime,
+});
+export const accountAttentionResultSchema = z.object({
+  // The `limit` most urgent: expired first, the longest expired first; then
+  // the nearest end first.
+  data: z.array(accountAttentionTermSchema),
+  // Every matching term, not only those in `data`.
+  expired: z.number().int(),
+  expiringSoon: z.number().int(),
+});
+
 export const usageReportInputSchema = z.object({
   tenantId: uuid,
   year: z.number().int().min(2000).max(2100),
@@ -395,5 +424,8 @@ export type SubscriptionLineStatusInput = z.infer<typeof subscriptionLineStatusI
 export type SubscriptionExtendLineInput = z.infer<typeof subscriptionExtendLineInputSchema>;
 export type SubscriptionUpdateFutureLineInput = z.infer<typeof subscriptionUpdateFutureLineInputSchema>;
 export type SubscriptionDeleteFutureLineInput = z.infer<typeof subscriptionDeleteFutureLineInputSchema>;
+export type AccountAttentionInput = z.input<typeof accountAttentionInputSchema>;
+export type AccountAttentionTermResult = z.infer<typeof accountAttentionTermSchema>;
+export type AccountAttentionResult = z.infer<typeof accountAttentionResultSchema>;
 export type UsageReportInput = z.infer<typeof usageReportInputSchema>;
 export type UsageReportResult = z.infer<typeof usageReportSchema>;

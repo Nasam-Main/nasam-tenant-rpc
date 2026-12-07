@@ -290,6 +290,22 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
         currency: "SAR",
       });
     },
+    listAccountAttentionTerms: (call, callback) => {
+      receivedAdminRequests.push(["listAccountAttentionTerms", call.request]);
+      callback(null, {
+        terms: [{
+          tenantId, accountId: "99999999-9999-4999-8999-999999999999",
+          accountNameEn: "Al Noor Transport", accountNameAr: "النور للنقل",
+          subscriptionId: "44444444-4444-4444-8444-444444444444",
+          lineId: "88888888-8888-4888-8888-888888888888",
+          moduleId: "66666666-6666-4666-8666-666666666666",
+          moduleNameEn: "Fleet", moduleNameAr: "الأسطول",
+          status: "EXPIRED", endDate: new Date("2026-11-20T20:59:59.999Z"),
+        }],
+        expired: 3,
+        expiringSoon: 9,
+      });
+    },
     getUsageReport: (call, callback) => {
       callback(null, {
         tenantId: call.request.tenantId, year: call.request.year, month: call.request.month,
@@ -536,6 +552,17 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
   assert.equal(sentUpdate[0], "updateFutureSubscriptionLine");
   assert.equal(sentUpdate[1].type, "SUBSCRIPTION_LINE_TYPE_DEVICES");
   assert.ok(sentUpdate[1].startDate instanceof Date);
+  const attention = await client.listAccountAttentionTerms({}, "token-attention");
+  assert.deepEqual(receivedAdminRequests.at(-1), ["listAccountAttentionTerms", { limit: 7, expiringWithinDays: 30 }]);
+  assert.equal(attention.expired, 3);
+  assert.equal(attention.expiringSoon, 9);
+  assert.equal(attention.data[0].accountNameEn, "Al Noor Transport");
+  assert.equal(attention.data[0].status, "EXPIRED");
+  assert.equal(attention.data[0].endDate, "2026-11-20T20:59:59.999Z");
+  await assert.rejects(
+    () => client.listAccountAttentionTerms({ limit: 51 }, "t"),
+    (err) => err.details.messageKey === "INVALID_TENANT_RPC_INPUT",
+  );
   const report = await client.getUsageReport({ tenantId, year: 2026, month: 10 }, "token-reports");
   assert.equal(report.rows[0].type, "DEVICES");
   assert.equal(report.rows[0].usagePercent, null);
