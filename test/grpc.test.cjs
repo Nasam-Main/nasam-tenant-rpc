@@ -138,6 +138,7 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
   let serverAuthTokenUpdate = "";
   let serverAuthTokenGet = "";
   const receivedAdminRequests = [];
+  let deviceConnectivityKnown = true;
   const receivedSubscriptionRequests = [];
   const adminId = "33333333-3333-4333-8333-333333333333";
   const adminRecord = {
@@ -304,6 +305,16 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
         }],
         expired: 3,
         expiringSoon: 9,
+      });
+    },
+    listTenantDeviceCounts: (call, callback) => {
+      receivedAdminRequests.push(["listTenantDeviceCounts", call.request]);
+      callback(null, {
+        tenants: [
+          { tenantId, devices: 12, connected: 9 },
+          { tenantId: "99999999-9999-4999-8999-999999999999", devices: 0, connected: 0 },
+        ],
+        connectivityKnown: deviceConnectivityKnown,
       });
     },
     getUsageReport: (call, callback) => {
@@ -563,6 +574,15 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
     () => client.listAccountAttentionTerms({ limit: 51 }, "t"),
     (err) => err.details.messageKey === "INVALID_TENANT_RPC_INPUT",
   );
+  const deviceCounts = await client.listTenantDeviceCounts({}, "token-devices");
+  assert.deepEqual(receivedAdminRequests.at(-1), ["listTenantDeviceCounts", {}]);
+  assert.deepEqual(deviceCounts.data, [
+    { tenantId, devices: 12, connected: 9 },
+    { tenantId: "99999999-9999-4999-8999-999999999999", devices: 0, connected: 0 },
+  ]);
+  deviceConnectivityKnown = false;
+  const unknownConnectivity = await client.listTenantDeviceCounts({}, "token-devices");
+  assert.deepEqual(unknownConnectivity.data.map(({ connected }) => connected), [null, null]);
   const report = await client.getUsageReport({ tenantId, year: 2026, month: 10 }, "token-reports");
   assert.equal(report.rows[0].type, "DEVICES");
   assert.equal(report.rows[0].usagePercent, null);

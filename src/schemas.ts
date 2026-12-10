@@ -297,6 +297,20 @@ export const accountAttentionResultSchema = z.object({
   expiringSoon: z.number().int(),
 });
 
+// Every active and suspended tenant's registered and connected devices.
+export const tenantDeviceCountsInputSchema = z.object({});
+export const tenantDeviceCountSchema = z.object({
+  tenantId: uuid,
+  // Registered devices, active or inactive; deleted ones are left out.
+  devices: z.number().int().nonnegative(),
+  // Of those, the ones connected now; null when connectivity is unknown (no
+  // tracking feed).
+  connected: z.number().int().nonnegative().nullable(),
+});
+export const tenantDeviceCountsResultSchema = z.object({
+  data: z.array(tenantDeviceCountSchema),
+});
+
 export const usageReportInputSchema = z.object({
   tenantId: uuid,
   year: z.number().int().min(2000).max(2100),
@@ -427,5 +441,8 @@ export type SubscriptionDeleteFutureLineInput = z.infer<typeof subscriptionDelet
 export type AccountAttentionInput = z.input<typeof accountAttentionInputSchema>;
 export type AccountAttentionTermResult = z.infer<typeof accountAttentionTermSchema>;
 export type AccountAttentionResult = z.infer<typeof accountAttentionResultSchema>;
+export type TenantDeviceCountsInput = z.input<typeof tenantDeviceCountsInputSchema>;
+export type TenantDeviceCountResult = z.infer<typeof tenantDeviceCountSchema>;
+export type TenantDeviceCountsResult = z.infer<typeof tenantDeviceCountsResultSchema>;
 export type UsageReportInput = z.infer<typeof usageReportInputSchema>;
 export type UsageReportResult = z.infer<typeof usageReportSchema>;

@@ -475,6 +475,30 @@ export interface ListAccountAttentionTermsResponse {
   expiringSoon: number;
 }
 
+export interface ListTenantDeviceCountsRequest {
+}
+
+export interface TenantDeviceCount {
+  tenantId: string;
+  /** Its registered devices, active or inactive; deleted ones are left out. */
+  devices: number;
+  /**
+   * Of those, the ones connected now, with data newer than the live map's
+   * offline threshold. 0 when connectivity_known is false.
+   */
+  connected: number;
+}
+
+export interface ListTenantDeviceCountsResponse {
+  /** Every active and suspended tenant, those with no device included. */
+  tenants: TenantDeviceCount[];
+  /**
+   * False when live connectivity cannot be read (no tracking feed): every
+   * `connected` is then unknown, not 0.
+   */
+  connectivityKnown: boolean;
+}
+
 export interface GetUsageReportRequest {
   tenantId: string;
   year: number;
@@ -5875,6 +5899,256 @@ export const ListAccountAttentionTermsResponse: MessageFns<ListAccountAttentionT
   },
 };
 
+function createBaseListTenantDeviceCountsRequest(): ListTenantDeviceCountsRequest {
+  return {};
+}
+
+export const ListTenantDeviceCountsRequest: MessageFns<ListTenantDeviceCountsRequest> = {
+  encode(_: ListTenantDeviceCountsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListTenantDeviceCountsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseListTenantDeviceCountsRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(_: any): ListTenantDeviceCountsRequest {
+    return {};
+  },
+
+  toJSON(_: ListTenantDeviceCountsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListTenantDeviceCountsRequest>, I>>(base?: I): ListTenantDeviceCountsRequest {
+    return ListTenantDeviceCountsRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListTenantDeviceCountsRequest>, I>>(_: I): ListTenantDeviceCountsRequest {
+    const message = createBaseListTenantDeviceCountsRequest();
+    return message;
+  },
+};
+
+function createBaseTenantDeviceCount(): TenantDeviceCount {
+  return { tenantId: "", devices: 0, connected: 0 };
+}
+
+export const TenantDeviceCount: MessageFns<TenantDeviceCount> = {
+  encode(message: TenantDeviceCount, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.tenantId !== "") {
+      writer.uint32(10).string(message.tenantId);
+    }
+    if (message.devices !== 0) {
+      writer.uint32(16).uint32(message.devices);
+    }
+    if (message.connected !== 0) {
+      writer.uint32(24).uint32(message.connected);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): TenantDeviceCount {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTenantDeviceCount();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.tenantId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.devices = reader.uint32();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.connected = reader.uint32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): TenantDeviceCount {
+    return {
+      tenantId: isSet(object.tenantId)
+        ? globalThis.String(object.tenantId)
+        : isSet(object.tenant_id)
+        ? globalThis.String(object.tenant_id)
+        : "",
+      devices: isSet(object.devices) ? globalThis.Number(object.devices) : 0,
+      connected: isSet(object.connected) ? globalThis.Number(object.connected) : 0,
+    };
+  },
+
+  toJSON(message: TenantDeviceCount): unknown {
+    const obj: any = {};
+    if (message.tenantId !== "") {
+      obj.tenantId = message.tenantId;
+    }
+    if (message.devices !== 0) {
+      obj.devices = Math.round(message.devices);
+    }
+    if (message.connected !== 0) {
+      obj.connected = Math.round(message.connected);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<TenantDeviceCount>, I>>(base?: I): TenantDeviceCount {
+    return TenantDeviceCount.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<TenantDeviceCount>, I>>(object: I): TenantDeviceCount {
+    const message = createBaseTenantDeviceCount();
+    message.tenantId = object.tenantId ?? "";
+    message.devices = object.devices ?? 0;
+    message.connected = object.connected ?? 0;
+    return message;
+  },
+};
+
+function createBaseListTenantDeviceCountsResponse(): ListTenantDeviceCountsResponse {
+  return { tenants: [], connectivityKnown: false };
+}
+
+export const ListTenantDeviceCountsResponse: MessageFns<ListTenantDeviceCountsResponse> = {
+  encode(message: ListTenantDeviceCountsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.tenants) {
+      TenantDeviceCount.encode(v!, writer.uint32(10).fork()).join();
+    }
+    if (message.connectivityKnown !== false) {
+      writer.uint32(16).bool(message.connectivityKnown);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListTenantDeviceCountsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseListTenantDeviceCountsResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.tenants.push(TenantDeviceCount.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.connectivityKnown = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): ListTenantDeviceCountsResponse {
+    return {
+      tenants: globalThis.Array.isArray(object?.tenants)
+        ? object.tenants.map((e: any) => TenantDeviceCount.fromJSON(e))
+        : [],
+      connectivityKnown: isSet(object.connectivityKnown)
+        ? globalThis.Boolean(object.connectivityKnown)
+        : isSet(object.connectivity_known)
+        ? globalThis.Boolean(object.connectivity_known)
+        : false,
+    };
+  },
+
+  toJSON(message: ListTenantDeviceCountsResponse): unknown {
+    const obj: any = {};
+    if (message.tenants?.length) {
+      obj.tenants = message.tenants.map((e) => TenantDeviceCount.toJSON(e));
+    }
+    if (message.connectivityKnown !== false) {
+      obj.connectivityKnown = message.connectivityKnown;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<ListTenantDeviceCountsResponse>, I>>(base?: I): ListTenantDeviceCountsResponse {
+    return ListTenantDeviceCountsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<ListTenantDeviceCountsResponse>, I>>(
+    object: I,
+  ): ListTenantDeviceCountsResponse {
+    const message = createBaseListTenantDeviceCountsResponse();
+    message.tenants = object.tenants?.map((e) => TenantDeviceCount.fromPartial(e)) || [];
+    message.connectivityKnown = object.connectivityKnown ?? false;
+    return message;
+  },
+};
+
 function createBaseGetUsageReportRequest(): GetUsageReportRequest {
   return { tenantId: "", year: 0, month: 0 };
 }
@@ -7811,6 +8085,22 @@ export const TenantControlService = {
     responseDeserialize: (value: Buffer): ListAccountAttentionTermsResponse =>
       ListAccountAttentionTermsResponse.decode(value),
   },
+  /**
+   * Every active and suspended tenant's devices: how many are registered and
+   * how many are connected now.
+   */
+  listTenantDeviceCounts: {
+    path: "/nasam.tenant_control.v1.TenantControl/ListTenantDeviceCounts" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: ListTenantDeviceCountsRequest): Buffer =>
+      Buffer.from(ListTenantDeviceCountsRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): ListTenantDeviceCountsRequest => ListTenantDeviceCountsRequest.decode(value),
+    responseSerialize: (value: ListTenantDeviceCountsResponse): Buffer =>
+      Buffer.from(ListTenantDeviceCountsResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): ListTenantDeviceCountsResponse =>
+      ListTenantDeviceCountsResponse.decode(value),
+  },
   listAccountAdmins: {
     path: "/nasam.tenant_control.v1.TenantControl/ListAccountAdmins" as const,
     requestStream: false as const,
@@ -7926,6 +8216,11 @@ export interface TenantControlServer extends UntypedServiceImplementation {
    * tenant: the counts, and the most urgent terms first.
    */
   listAccountAttentionTerms: handleUnaryCall<ListAccountAttentionTermsRequest, ListAccountAttentionTermsResponse>;
+  /**
+   * Every active and suspended tenant's devices: how many are registered and
+   * how many are connected now.
+   */
+  listTenantDeviceCounts: handleUnaryCall<ListTenantDeviceCountsRequest, ListTenantDeviceCountsResponse>;
   listAccountAdmins: handleUnaryCall<ListAccountAdminsRequest, ListAccountAdminsResponse>;
   getAccountAdmin: handleUnaryCall<GetAccountAdminRequest, AccountAdminRecord>;
   createAccountAdmin: handleUnaryCall<CreateAccountAdminRequest, AccountAdminRecord>;
@@ -8279,6 +8574,25 @@ export interface TenantControlClient extends Client {
     metadata: Metadata,
     options: Partial<CallOptions>,
     callback: (error: ServiceError | null, response: ListAccountAttentionTermsResponse) => void,
+  ): ClientUnaryCall;
+  /**
+   * Every active and suspended tenant's devices: how many are registered and
+   * how many are connected now.
+   */
+  listTenantDeviceCounts(
+    request: ListTenantDeviceCountsRequest,
+    callback: (error: ServiceError | null, response: ListTenantDeviceCountsResponse) => void,
+  ): ClientUnaryCall;
+  listTenantDeviceCounts(
+    request: ListTenantDeviceCountsRequest,
+    metadata: Metadata,
+    callback: (error: ServiceError | null, response: ListTenantDeviceCountsResponse) => void,
+  ): ClientUnaryCall;
+  listTenantDeviceCounts(
+    request: ListTenantDeviceCountsRequest,
+    metadata: Metadata,
+    options: Partial<CallOptions>,
+    callback: (error: ServiceError | null, response: ListTenantDeviceCountsResponse) => void,
   ): ClientUnaryCall;
   listAccountAdmins(
     request: ListAccountAdminsRequest,

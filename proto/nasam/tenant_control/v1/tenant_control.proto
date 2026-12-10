@@ -43,6 +43,9 @@ service TenantControl {
   // soon with nothing sold after them, across every active and suspended
   // tenant: the counts, and the most urgent terms first.
   rpc ListAccountAttentionTerms(ListAccountAttentionTermsRequest) returns (ListAccountAttentionTermsResponse);
+  // Every active and suspended tenant's devices: how many are registered and
+  // how many are connected now.
+  rpc ListTenantDeviceCounts(ListTenantDeviceCountsRequest) returns (ListTenantDeviceCountsResponse);
   rpc ListAccountAdmins(ListAccountAdminsRequest) returns (ListAccountAdminsResponse);
   rpc GetAccountAdmin(GetAccountAdminRequest) returns (AccountAdminRecord);
   rpc CreateAccountAdmin(CreateAccountAdminRequest) returns (AccountAdminRecord);
@@ -376,6 +379,25 @@ message ListAccountAttentionTermsResponse {
   // Every matching term, not only those returned.
   uint32 expired = 2;
   uint32 expiring_soon = 3;
+}
+
+message ListTenantDeviceCountsRequest {}
+
+message TenantDeviceCount {
+  string tenant_id = 1;
+  // Its registered devices, active or inactive; deleted ones are left out.
+  uint32 devices = 2;
+  // Of those, the ones connected now, with data newer than the live map's
+  // offline threshold. 0 when connectivity_known is false.
+  uint32 connected = 3;
+}
+
+message ListTenantDeviceCountsResponse {
+  // Every active and suspended tenant, those with no device included.
+  repeated TenantDeviceCount tenants = 1;
+  // False when live connectivity cannot be read (no tracking feed): every
+  // `connected` is then unknown, not 0.
+  bool connectivity_known = 2;
 }
 
 message GetUsageReportRequest {

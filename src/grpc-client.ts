@@ -64,6 +64,10 @@ import {
   accountAttentionResultSchema,
   type AccountAttentionInput,
   type AccountAttentionResult,
+  tenantDeviceCountsInputSchema,
+  tenantDeviceCountsResultSchema,
+  type TenantDeviceCountsInput,
+  type TenantDeviceCountsResult,
   type SubscriptionLineType,
   type SubscriptionDetailsResult,
   type SubscriptionGetInput,
@@ -104,6 +108,8 @@ import {
   type GetUsageReportRequest,
   type ListAccountAttentionTermsRequest,
   type ListAccountAttentionTermsResponse,
+  type ListTenantDeviceCountsRequest,
+  type ListTenantDeviceCountsResponse,
   type UsageReport,
   SubscriptionLineType as ProtoSubscriptionLineType,
   type ListSubscriptionsRequest,
@@ -844,6 +850,25 @@ export function createTenantControlGrpcClient(
     );
   };
 
+  const listTenantDeviceCounts = async (
+    input: TenantDeviceCountsInput,
+    token: string,
+  ): Promise<TenantDeviceCountsResult> => {
+    parseInput<TenantDeviceCountsInput>(tenantDeviceCountsInputSchema, input);
+    return unary(
+      client.listTenantDeviceCounts as unknown as UnaryMethod<ListTenantDeviceCountsRequest, ListTenantDeviceCountsResponse>,
+      {},
+      token,
+      (response) => tenantDeviceCountsResultSchema.parse({
+        data: response.tenants.map((tenant) => ({
+          tenantId: tenant.tenantId,
+          devices: tenant.devices,
+          connected: response.connectivityKnown ? tenant.connected : null,
+        })),
+      }),
+    );
+  };
+
   const createSubscription = async (
     input: SubscriptionCreateInput,
     token: string,
@@ -910,6 +935,7 @@ export function createTenantControlGrpcClient(
     deleteFutureSubscriptionLine,
     getUsageReport,
     listAccountAttentionTerms,
+    listTenantDeviceCounts,
     listAccountAdmins,
     getAccountAdmin,
     createAccountAdmin,
