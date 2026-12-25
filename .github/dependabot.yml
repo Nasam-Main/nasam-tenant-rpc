@@ -1,0 +1,30 @@
+# Weekly update PRs into dev, grouped so they stay few; each one runs ci.yml
+# and security.yml. Security updates for open Dependabot alerts come on their
+# own, at any time. A new library version reaches v2-api and portal-backend
+# through their update-tenant-rpc workflows, as today.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "06:00"
+      timezone: Asia/Riyadh
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "06:00"
+      timezone: Asia/Riyadh
+    groups:
+      actions:
+        patterns: ["*"]
