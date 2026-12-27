@@ -281,12 +281,15 @@ export function createTenantControlGrpcClient(
       status: response.status,
       createdAt: response.createdAt?.toISOString(),
       updatedAt: response.updatedAt?.toISOString(),
-      branding: response.logoUrl || response.secondaryLogoUrl || response.primaryColor
+      branding: response.logoUrl || response.secondaryLogoUrl || response.icon ||
+        response.title || response.primaryColor
         ? {
             ...(response.logoUrl ? { logoUrl: response.logoUrl } : {}),
             ...(response.secondaryLogoUrl
               ? { secondaryLogoUrl: response.secondaryLogoUrl }
               : {}),
+            ...(response.icon ? { icon: response.icon } : {}),
+            ...(response.title ? { title: response.title } : {}),
             ...(response.primaryColor
               ? { primaryColor: response.primaryColor }
               : {}),

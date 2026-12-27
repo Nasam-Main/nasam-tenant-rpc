@@ -174,6 +174,8 @@ export interface TenantBranding {
   logoUrl?: string | undefined;
   primaryColor?: string | undefined;
   secondaryLogoUrl?: string | undefined;
+  icon?: string | undefined;
+  title?: string | undefined;
 }
 
 export interface GetProvisioningStatusRequest {
@@ -203,6 +205,8 @@ export interface TenantRecord {
   logoUrl?: string | undefined;
   primaryColor?: string | undefined;
   secondaryLogoUrl?: string | undefined;
+  icon?: string | undefined;
+  title?: string | undefined;
 }
 
 export interface ListTenantsResponse {
@@ -1093,7 +1097,13 @@ export const TenantPayload: MessageFns<TenantPayload> = {
 };
 
 function createBaseTenantBranding(): TenantBranding {
-  return { logoUrl: undefined, primaryColor: undefined, secondaryLogoUrl: undefined };
+  return {
+    logoUrl: undefined,
+    primaryColor: undefined,
+    secondaryLogoUrl: undefined,
+    icon: undefined,
+    title: undefined,
+  };
 }
 
 export const TenantBranding: MessageFns<TenantBranding> = {
@@ -1106,6 +1116,12 @@ export const TenantBranding: MessageFns<TenantBranding> = {
     }
     if (message.secondaryLogoUrl !== undefined) {
       writer.uint32(26).string(message.secondaryLogoUrl);
+    }
+    if (message.icon !== undefined) {
+      writer.uint32(34).string(message.icon);
+    }
+    if (message.title !== undefined) {
+      writer.uint32(42).string(message.title);
     }
     return writer;
   },
@@ -1147,6 +1163,22 @@ export const TenantBranding: MessageFns<TenantBranding> = {
             message.secondaryLogoUrl = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.icon = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.title = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1176,6 +1208,8 @@ export const TenantBranding: MessageFns<TenantBranding> = {
         : isSet(object.secondary_logo_url)
         ? globalThis.String(object.secondary_logo_url)
         : undefined,
+      icon: isSet(object.icon) ? globalThis.String(object.icon) : undefined,
+      title: isSet(object.title) ? globalThis.String(object.title) : undefined,
     };
   },
 
@@ -1190,6 +1224,12 @@ export const TenantBranding: MessageFns<TenantBranding> = {
     if (message.secondaryLogoUrl !== undefined) {
       obj.secondaryLogoUrl = message.secondaryLogoUrl;
     }
+    if (message.icon !== undefined) {
+      obj.icon = message.icon;
+    }
+    if (message.title !== undefined) {
+      obj.title = message.title;
+    }
     return obj;
   },
 
@@ -1201,6 +1241,8 @@ export const TenantBranding: MessageFns<TenantBranding> = {
     message.logoUrl = object.logoUrl ?? undefined;
     message.primaryColor = object.primaryColor ?? undefined;
     message.secondaryLogoUrl = object.secondaryLogoUrl ?? undefined;
+    message.icon = object.icon ?? undefined;
+    message.title = object.title ?? undefined;
     return message;
   },
 };
@@ -1470,6 +1512,8 @@ function createBaseTenantRecord(): TenantRecord {
     logoUrl: undefined,
     primaryColor: undefined,
     secondaryLogoUrl: undefined,
+    icon: undefined,
+    title: undefined,
   };
 }
 
@@ -1510,6 +1554,12 @@ export const TenantRecord: MessageFns<TenantRecord> = {
     }
     if (message.secondaryLogoUrl !== undefined) {
       writer.uint32(98).string(message.secondaryLogoUrl);
+    }
+    if (message.icon !== undefined) {
+      writer.uint32(106).string(message.icon);
+    }
+    if (message.title !== undefined) {
+      writer.uint32(114).string(message.title);
     }
     return writer;
   },
@@ -1623,6 +1673,22 @@ export const TenantRecord: MessageFns<TenantRecord> = {
             message.secondaryLogoUrl = reader.string();
             continue;
           }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.icon = reader.string();
+            continue;
+          }
+          case 14: {
+            if (tag !== 114) {
+              break;
+            }
+
+            message.title = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1681,6 +1747,8 @@ export const TenantRecord: MessageFns<TenantRecord> = {
         : isSet(object.secondary_logo_url)
         ? globalThis.String(object.secondary_logo_url)
         : undefined,
+      icon: isSet(object.icon) ? globalThis.String(object.icon) : undefined,
+      title: isSet(object.title) ? globalThis.String(object.title) : undefined,
     };
   },
 
@@ -1722,6 +1790,12 @@ export const TenantRecord: MessageFns<TenantRecord> = {
     if (message.secondaryLogoUrl !== undefined) {
       obj.secondaryLogoUrl = message.secondaryLogoUrl;
     }
+    if (message.icon !== undefined) {
+      obj.icon = message.icon;
+    }
+    if (message.title !== undefined) {
+      obj.title = message.title;
+    }
     return obj;
   },
 
@@ -1742,6 +1816,8 @@ export const TenantRecord: MessageFns<TenantRecord> = {
     message.logoUrl = object.logoUrl ?? undefined;
     message.primaryColor = object.primaryColor ?? undefined;
     message.secondaryLogoUrl = object.secondaryLogoUrl ?? undefined;
+    message.icon = object.icon ?? undefined;
+    message.title = object.title ?? undefined;
     return message;
   },
 };

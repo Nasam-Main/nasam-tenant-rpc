@@ -8,18 +8,21 @@ const optionalBrandingText = (schema: z.ZodType<string>) => z.preprocess(
   (value) => typeof value === "string" ? value.trim() || undefined : value,
   schema.optional(),
 );
-const brandingLogoUrlSchema = optionalBrandingText(z.string().max(2048).url().refine((value) => {
+const brandingImageUrlSchema = optionalBrandingText(z.string().max(2048).url().refine((value) => {
   const url = new URL(value);
   return url.protocol === "https:" && !url.username && !url.password;
 })).transform((value): string | undefined => value);
 const tenantBrandingFieldsSchema = z.object({
-  logoUrl: brandingLogoUrlSchema,
-  secondaryLogoUrl: brandingLogoUrlSchema,
+  logoUrl: brandingImageUrlSchema,
+  secondaryLogoUrl: brandingImageUrlSchema,
+  icon: brandingImageUrlSchema,
+  title: optionalBrandingText(z.string().max(150))
+    .transform((value): string | undefined => value),
   primaryColor: optionalBrandingText(z.string().regex(/^#[0-9a-fA-F]{6}$/))
     .transform((value): string | undefined => value?.toUpperCase()),
 });
 const tenantBrandingSchema = tenantBrandingFieldsSchema.transform((value) =>
-  value.logoUrl || value.secondaryLogoUrl || value.primaryColor ? value : undefined,
+  Object.values(value).some(Boolean) ? value : undefined,
 );
 
 export const tenantCreateInputSchema = z.object({

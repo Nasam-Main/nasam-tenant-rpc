@@ -30,6 +30,8 @@ test("proto encode/decode round-trip of CreateTenantRequest and ProvisioningStat
       branding: {
         logoUrl: "https://example.com/logo.png",
         secondaryLogoUrl: "https://example.com/alt.png",
+        icon: "https://example.com/icon.png",
+        title: "Acme Fleet",
         primaryColor: "#112233",
       },
       email: "admin@acme.com",
@@ -203,6 +205,8 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
         updatedAt: new Date("2026-09-17T10:00:00.000Z"),
         logoUrl: call.request.branding?.logoUrl,
         secondaryLogoUrl: call.request.branding?.secondaryLogoUrl,
+        icon: call.request.branding?.icon,
+        title: call.request.branding?.title,
         primaryColor: call.request.branding?.primaryColor,
       });
     },
@@ -438,6 +442,8 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
   assert.deepEqual(receivedBranding, {
     logoUrl: undefined,
     secondaryLogoUrl: undefined,
+    icon: undefined,
+    title: undefined,
     primaryColor: "#AABBCC",
   });
   assert.equal(createRes.status, "QUEUED");
@@ -453,12 +459,19 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
     tenantId,
     nameEn: "Updated Co",
     nameAr: "شركة محدثة",
-    branding: { secondaryLogoUrl: "https://example.com/alt.png", primaryColor: "#abcdef" },
+    branding: {
+      secondaryLogoUrl: "https://example.com/alt.png",
+      icon: "https://example.com/icon.png",
+      title: "Acme Fleet",
+      primaryColor: "#abcdef",
+    },
   }, "token-update");
   assert.equal(serverAuthTokenUpdate, "Bearer token-update");
   assert.equal(updated.nameEn, "Updated Co");
   assert.deepEqual(updated.branding, {
     secondaryLogoUrl: "https://example.com/alt.png",
+    icon: "https://example.com/icon.png",
+    title: "Acme Fleet",
     primaryColor: "#ABCDEF",
   });
 

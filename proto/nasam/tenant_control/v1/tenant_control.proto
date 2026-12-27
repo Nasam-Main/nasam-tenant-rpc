@@ -85,6 +85,8 @@ message TenantBranding {
   optional string logo_url = 1;
   optional string primary_color = 2;
   optional string secondary_logo_url = 3;
+  optional string icon = 4;
+  optional string title = 5;
 }
 
 message GetProvisioningStatusRequest {
@@ -114,6 +116,8 @@ message TenantRecord {
   optional string logo_url = 10;
   optional string primary_color = 11;
   optional string secondary_logo_url = 12;
+  optional string icon = 13;
+  optional string title = 14;
 }
 
 message ListTenantsResponse {
