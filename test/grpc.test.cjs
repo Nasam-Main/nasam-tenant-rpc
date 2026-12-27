@@ -27,7 +27,11 @@ test("proto encode/decode round-trip of CreateTenantRequest and ProvisioningStat
       slug: "acme-corp",
       nameEn: "Acme Corp",
       nameAr: "شركة أكمي",
-      branding: { logoUrl: "https://example.com/logo.png", primaryColor: "#112233" },
+      branding: {
+        logoUrl: "https://example.com/logo.png",
+        secondaryLogoUrl: "https://example.com/alt.png",
+        primaryColor: "#112233",
+      },
       email: "admin@acme.com",
       phoneNumber: "+1234567890",
       moduleIds: ["33333333-3333-4333-8333-333333333333"],
@@ -198,6 +202,7 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
         createdAt: new Date("2026-09-14T15:00:00.000Z"),
         updatedAt: new Date("2026-09-17T10:00:00.000Z"),
         logoUrl: call.request.branding?.logoUrl,
+        secondaryLogoUrl: call.request.branding?.secondaryLogoUrl,
         primaryColor: call.request.branding?.primaryColor,
       });
     },
@@ -430,7 +435,11 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
 
   const createRes = await client.create(createInput, "token-abc-123");
   assert.equal(serverAuthTokenCreate, "Bearer token-abc-123");
-  assert.deepEqual(receivedBranding, { logoUrl: undefined, primaryColor: "#AABBCC" });
+  assert.deepEqual(receivedBranding, {
+    logoUrl: undefined,
+    secondaryLogoUrl: undefined,
+    primaryColor: "#AABBCC",
+  });
   assert.equal(createRes.status, "QUEUED");
   assert.equal(createRes.updatedAt, "2026-09-14T15:00:00.000Z");
   assert.equal(createRes.stage, "QUEUED");
@@ -444,11 +453,14 @@ test("createTenantControlGrpcClient against real in-test grpc Server", async (t)
     tenantId,
     nameEn: "Updated Co",
     nameAr: "شركة محدثة",
-    branding: { primaryColor: "#abcdef" },
+    branding: { secondaryLogoUrl: "https://example.com/alt.png", primaryColor: "#abcdef" },
   }, "token-update");
   assert.equal(serverAuthTokenUpdate, "Bearer token-update");
   assert.equal(updated.nameEn, "Updated Co");
-  assert.deepEqual(updated.branding, { primaryColor: "#ABCDEF" });
+  assert.deepEqual(updated.branding, {
+    secondaryLogoUrl: "https://example.com/alt.png",
+    primaryColor: "#ABCDEF",
+  });
 
   const fetched = await client.get({ tenantId }, "token-get");
   assert.equal(serverAuthTokenGet, "Bearer token-get");

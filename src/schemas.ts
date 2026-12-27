@@ -8,16 +8,18 @@ const optionalBrandingText = (schema: z.ZodType<string>) => z.preprocess(
   (value) => typeof value === "string" ? value.trim() || undefined : value,
   schema.optional(),
 );
+const brandingLogoUrlSchema = optionalBrandingText(z.string().max(2048).url().refine((value) => {
+  const url = new URL(value);
+  return url.protocol === "https:" && !url.username && !url.password;
+})).transform((value): string | undefined => value);
 const tenantBrandingFieldsSchema = z.object({
-  logoUrl: optionalBrandingText(z.string().max(2048).url().refine((value) => {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password;
-  })).transform((value): string | undefined => value),
+  logoUrl: brandingLogoUrlSchema,
+  secondaryLogoUrl: brandingLogoUrlSchema,
   primaryColor: optionalBrandingText(z.string().regex(/^#[0-9a-fA-F]{6}$/))
     .transform((value): string | undefined => value?.toUpperCase()),
 });
 const tenantBrandingSchema = tenantBrandingFieldsSchema.transform((value) =>
-  value.logoUrl || value.primaryColor ? value : undefined,
+  value.logoUrl || value.secondaryLogoUrl || value.primaryColor ? value : undefined,
 );
 
 export const tenantCreateInputSchema = z.object({
@@ -44,7 +46,7 @@ export const tenantUpdateInputSchema = z.object({
   nameAr: z.string().trim().min(1).max(150),
   email: z.string().email().max(255).optional(),
   phoneNumber: z.string().min(1).max(20).optional(),
-  // An empty object intentionally clears both overrides and restores defaults.
+  // An empty object intentionally clears every override and restores defaults.
   branding: tenantBrandingFieldsSchema.optional(),
 });
 
