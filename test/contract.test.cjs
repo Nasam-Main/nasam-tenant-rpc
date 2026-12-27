@@ -63,13 +63,17 @@ const withBranding = (branding) => ({ tenantId, operationId, idempotencyKey: "br
   slug: "acme", nameEn: "Acme", nameAr: "اكمي", moduleIds: [], branding,
 }});
 test("branding supports omissions and partial overrides and rejects invalid values", () => {
-  for (const branding of [undefined, {}, { logoUrl: " ", primaryColor: " " }]) {
+  for (const branding of [undefined, {}, { logoUrl: " ", secondaryLogoUrl: " ", primaryColor: " " }]) {
     assert.equal(tenantCreateInputSchema.parse(withBranding(branding)).payload.branding, undefined);
   }
   assert.deepEqual(tenantCreateInputSchema.parse(withBranding({ primaryColor: " #aabbcc " })).payload.branding,
     { primaryColor: "#AABBCC" });
+  assert.deepEqual(
+    tenantCreateInputSchema.parse(withBranding({ secondaryLogoUrl: " https://example.com/alt.png " })).payload.branding,
+    { secondaryLogoUrl: "https://example.com/alt.png" });
   for (const branding of [{ logoUrl: "http://example.com/logo.png" }, { logoUrl: "https://user:pass@example.com/logo.png" },
-    { primaryColor: "red" }, { primaryColor: "#abc" }, { logoUrl: "javascript:alert(1)" }]) {
+    { primaryColor: "red" }, { primaryColor: "#abc" }, { logoUrl: "javascript:alert(1)" },
+    { secondaryLogoUrl: "http://example.com/alt.png" }, { secondaryLogoUrl: "https://user:pass@example.com/alt.png" }]) {
     assert.equal(tenantCreateInputSchema.safeParse(withBranding(branding)).success, false);
   }
 });
