@@ -8,6 +8,10 @@ modules:
         - SERVICE_SUFFIX
         - RPC_REQUEST_RESPONSE_UNIQUE
         - RPC_RESPONSE_STANDARD_NAME
+        # ArchiveTenant, RestoreTenant and the account-admin delete and restore
+        # calls take the Get request of what they act on. Renaming their request
+        # types would break the released contract (see breaking: FILE below).
+        - RPC_REQUEST_STANDARD_NAME
 breaking:
   use:
     - FILE
