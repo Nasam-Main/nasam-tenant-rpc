@@ -1,0 +1,83 @@
+# The contract library reaches production only inside nasam-v2-api and
+# nasam-portal-backend (vendored nasam-tenant-rpc-<version>.tgz), whose own
+# pipelines scan their images. This checks the library itself: on every pull
+# request, on main, and weekly for CVEs published since. ci.yml (buf lint,
+# breaking changes, tests) stays as it is. GitHub-hosted runners only, no
+# secrets; the repo is public, so these minutes cost nothing.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 6" # Saturday 03:00 UTC, 06:00 in Riyadh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  security:
+    name: security (secrets, code, dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Every step below runs even when an earlier one failed, so one run
+      # shows everything; any failed step still fails the job.
+
+      # A pull request: its own commits. Otherwise the whole history: the
+      # repo is public, so a committed secret is readable by anyone.
+      - name: Secrets committed to git (gitleaks)
+        if: ${{ !cancelled() }}
+        env:
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+        run: >-
+          docker run --rm -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner ${RANGE:+--log-opts="$RANGE"}
+
+      # Fails on ERROR findings; warnings are listed in the log. missing-user
+      # is left out: the Dockerfile only builds the idle container staging
+      # uses, never a production image.
+      - name: Code (Semgrep)
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 \
+            semgrep scan --metrics=off --config p/typescript --config p/nodejs --config p/dockerfile --config p/github-actions \
+              --exclude-rule dockerfile.security.missing-user.missing-user \
+              --json-output=semgrep.json
+          errors=$(jq '[.results[] | select(.extra.severity == "ERROR")] | length' semgrep.json)
+          echo "Semgrep: $errors ERROR finding(s)"
+          [ "$errors" -eq 0 ]
+
+      # The dependencies v2-api and portal-backend install with the library.
+      - name: Dependencies, HIGH and CRITICAL listed (Trivy)
+        if: ${{ !cancelled() }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: fs
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+
+      - name: Dependencies, a fixable CRITICAL fails (Trivy)
+        if: ${{ !cancelled() }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          skip-setup-trivy: true
+          scan-type: fs
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
